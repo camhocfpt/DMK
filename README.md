@@ -3,11 +3,11 @@
 App iOS gọn nhẹ giúp đổi mật khẩu nhanh tài khoản [haitactihon.com](https://haitactihon.com/forum/change-password.html) mà không cần lên web thao tác lại nhiều lần. Phù hợp cho nhu cầu **đổi qua lại giữa MK Chơi và MK Treo thuê** chỉ bằng 1 chạm.
 
 ## Tính năng chính
-- **Đăng nhập Web 1 lần**: Tích hợp sẵn trình duyệt (`WKWebView`) để đăng nhập & vượt Cloudflare / reCAPTCHA tự nhiên, tự giữ cookie phiên.
+- **Tự động đăng nhập ngầm & đổi ngay**: Mở app ra là bấm đổi mật khẩu luôn, không cần tự lên web đăng nhập thủ công (tự fallback mở trình duyệt tích hợp nếu sau này web bật CAPTCHA).
 - **Lưu danh sách tài khoản** (an toàn qua Keychain, có fallback tự động khi ký lại trên ESign): lưu sẵn `MK hiện tại`, `MK Chơi`, `MK Treo`.
 - **Đổi nhanh 1 chạm**: Bấm nút **MK Chơi** hoặc **MK Treo** ngay trên màn hình chính để đổi ngay lập tức.
 - **Đổi tùy chỉnh siêu gọn**: Chỉ cần nhập MK cũ & MK mới (app tự điền cả ô *Nhập lại mật khẩu mới* trên web), có nút tạo MK ngẫu nhiên & copy MK mới.
-- **Hỗ trợ cả 3 kiểu phản hồi**: Trang reload thông thường, AJAX không reload, và popup `alert(...)` JavaScript.
+- **Hỗ trợ cả 3 kiểu phản hồi**: Trang reload thông thường, AJAX không reload, và popup `alert(...)` / `confirm(...)` JavaScript.
 
 ---
 
@@ -32,13 +32,12 @@ App iOS gọn nhẹ giúp đổi mật khẩu nhanh tài khoản [haitactihon.co
 
 ## Cách sử dụng
 
-1. Mở app **Đổi MK Nhanh** → bấm nút **Đăng nhập** trên thẻ trạng thái → đăng nhập tài khoản web (xử lý reCAPTCHA nếu có) → thấy thanh xanh báo đã đăng nhập thì bấm **Xong**.
-2. Bấm dấu **`+`** góc trên phải (hoặc nút **Thêm**) để lưu tài khoản:
+1. Mở app **Đổi MK Nhanh** → bấm dấu **`+`** góc trên phải (hoặc nút **Thêm**) để lưu tài khoản:
    - **Tên gợi nhớ**: ví dụ `Acc Chính`
    - **Tên tài khoản**: tên đăng nhập / email / SĐT
    - **Mật khẩu hiện tại (MK cũ)**: mật khẩu đang dùng hiện tại
    - **Mật khẩu Chơi**: mật khẩu dùng khi bạn tự vào chơi
    - **Mật khẩu Treo**: mật khẩu dùng khi giao cho người treo thuê
-3. Quay lại màn hình chính → bấm **MK Chơi** hoặc **MK Treo** để đổi qua lại chỉ với 1 chạm. Khi đổi xong, bấm **Copy MK mới** để dán thẳng vào game.
+2. Quay lại màn hình chính → bấm **MK Chơi** hoặc **MK Treo** để đổi qua lại chỉ với 1 chạm (app sẽ tự động đăng nhập ngầm bằng TK & MK cũ nếu chưa có phiên, rồi đổi MK ngay lập tức). Khi đổi xong, bấm **Copy MK mới** để dán thẳng vào game.
 
-> **Lưu ý**: Nếu sau này web đổi mật khẩu từ bên ngoài (không qua app) hoặc phiên cookie hết hạn, bạn chỉ cần cập nhật lại ô **Mật khẩu cũ** hoặc bấm **Đăng nhập** lại một lần.
+> **Lưu ý**: Nếu muốn kiểm tra trực tiếp trên web, bạn có thể bấm biểu tượng quả cầu 🌐 góc trên trái. Nếu sau này web đổi mật khẩu từ bên ngoài (không qua app), bạn chỉ cần cập nhật lại ô **Mật khẩu cũ**.
