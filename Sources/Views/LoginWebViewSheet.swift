@@ -46,8 +46,8 @@ struct LoginWebViewSheet: View {
                 } else {
                     HStack(spacing: 8) {
                         Image(systemName: "info.circle.fill")
-                            .foregroundColor(.orange)
-                        Text("Đăng nhập 1 lần để app lưu phiên cookie đổi MK nhanh.")
+                            .foregroundColor(.accentColor)
+                        Text("Trang web phụ trợ — bạn có thể xem hoặc đăng nhập thủ công tại đây nếu cần.")
                             .font(.caption)
                             .foregroundColor(.secondary)
                         Spacer()
@@ -159,6 +159,7 @@ private struct LoginWebContainer: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.customUserAgent = ChangePasswordService.mobileUserAgent
         webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
 
         context.coordinator.lastReloadToken = reloadToken
@@ -180,12 +181,30 @@ private struct LoginWebContainer: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let parent: LoginWebContainer
         var lastReloadToken: UUID?
 
         init(parent: LoginWebContainer) {
             self.parent = parent
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptAlertPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping () -> Void
+        ) {
+            completionHandler()
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptConfirmPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping (Bool) -> Void
+        ) {
+            completionHandler(true)
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
