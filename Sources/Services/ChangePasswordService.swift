@@ -25,6 +25,7 @@ final class ChangePasswordService: NSObject, ObservableObject {
     @Published var statusText: String = "Sẵn sàng đổi mật khẩu"
 
     private let webView: WKWebView
+    private let httpClient = DirectHTTPClient()
     private var activeTaskState: TaskState = .idle
     private var pendingContinuation: CheckedContinuation<ChangePasswordResult, Never>?
     private var pendingRequest: ChangePasswordRequest?
@@ -96,7 +97,32 @@ final class ChangePasswordService: NSObject, ObservableObject {
         }
 
         isBusy = true
-        statusText = "Đang kết nối trang đổi mật khẩu..."
+        statusText = "Đang đổi mật khẩu..."
+
+        // Luồng chính: Gọi HTTP API trực tiếp siêu nhanh (~0.5-1s), không tải giao diện web
+        let httpOutcome = await httpClient.changePassword(request)
+        switch httpOutcome {
+        case .success(let msg):
+            isLoggedIn = true
+            statusText = msg
+            isBusy = false
+            return .success(msg)
+        case .failure(let msg):
+            statusText = msg
+            isBusy = false
+            return .failure(msg)
+        case .captchaRequired:
+            isLoggedIn = false
+            webLoggedInUser = nil
+            statusText = "Trang web yêu cầu xác nhận bảo mật."
+            isBusy = false
+            return .sessionExpired
+        case .cloudflareBlocked:
+            // Dự phòng ngầm qua WKWebView nếu Cloudflare kiểm tra kết nối HTTP thuần
+            break
+        }
+
+        statusText = "Đang đổi mật khẩu..."
         pendingRequest = request
         hasAttemptedAutoLogin = false
         activeTaskState = .loadingForm
@@ -148,6 +174,7 @@ final class ChangePasswordService: NSObject, ObservableObject {
             }
         }
 
+        httpClient.clearCookies()
         isLoggedIn = false
         webLoggedInUser = nil
         statusText = "Đã đăng xuất phiên web"
@@ -202,7 +229,7 @@ final class ChangePasswordService: NSObject, ObservableObject {
         }
         hasAttemptedAutoLogin = true
         activeTaskState = .loadingLoginForm
-        statusText = "Đang tự động đăng nhập..."
+        statusText = "Đang đổi mật khẩu..."
         var loginReq = URLRequest(url: Self.loginURL)
         loginReq.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         webView.load(loginReq)
@@ -284,7 +311,7 @@ final class ChangePasswordService: NSObject, ObservableObject {
 
             switch status {
             case "SUBMITTED":
-                self.statusText = "Đang xác thực tài khoản..."
+                self.statusText = "Đang xử lý yêu cầu..."
                 self.activeTaskState = .waitingLoginResult
                 self.scheduleAjaxFallbackCheck()
             case "CAPTCHA_REQUIRED":
@@ -370,7 +397,7 @@ final class ChangePasswordService: NSObject, ObservableObject {
                 let webUser = ((dict["webUser"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 self.isLoggedIn = true
                 self.webLoggedInUser = webUser.isEmpty ? nil : webUser
-                self.statusText = "Đang mở trang đổi mật khẩu..."
+                self.statusText = "Đang xử lý yêu cầu..."
                 self.activeTaskState = .loadingForm
                 var urlReq = URLRequest(url: Self.changePasswordURL)
                 urlReq.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
@@ -543,7 +570,7 @@ final class ChangePasswordService: NSObject, ObservableObject {
         })();
         """
 
-        statusText = "Đang gửi yêu cầu đổi mật khẩu..."
+        statusText = "Đang đổi mật khẩu..."
         webView.evaluateJavaScript(js) { [weak self] value, error in
             guard let self else { return }
             if let error {
