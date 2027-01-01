@@ -47,15 +47,6 @@ struct ContentView: View {
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Đổi MK Nhanh")
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        loginSheetURL = service.isLoggedIn ? ChangePasswordService.changePasswordURL : ChangePasswordService.loginURL
-                        showingLoginSheet = true
-                    } label: {
-                        Image(systemName: "globe")
-                    }
-                    .disabled(service.isBusy)
-                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showingAccountList = true
