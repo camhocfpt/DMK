@@ -3,7 +3,7 @@
 App iOS gọn nhẹ giúp đổi mật khẩu nhanh tài khoản [haitactihon.com](https://haitactihon.com/forum/change-password.html) mà không cần lên web thao tác lại nhiều lần. Phù hợp cho nhu cầu **đổi qua lại giữa MK Chơi và MK Treo thuê** chỉ bằng 1 chạm.
 
 ## Tính năng chính
-- **Tự động đăng nhập ngầm & đổi ngay**: Mở app ra là bấm đổi mật khẩu luôn, không cần tự lên web đăng nhập thủ công (tự fallback mở trình duyệt tích hợp nếu sau này web bật CAPTCHA).
+- **Gọi HTTP API trực tiếp siêu nhanh (~0.5–1 giây)**: Gửi request thuần qua `URLSession`, không tải giao diện web/JS/CSS/ảnh và không hiện bước đăng nhập trên màn hình chính (tự dự phòng ngầm qua `WKWebView` nếu Cloudflare kiểm tra).
 - **Lưu danh sách tài khoản** (an toàn qua Keychain, có fallback tự động khi ký lại trên ESign): lưu sẵn `MK hiện tại`, `MK Chơi`, `MK Treo`.
 - **Đổi nhanh 1 chạm**: Bấm nút **MK Chơi** hoặc **MK Treo** ngay trên màn hình chính để đổi ngay lập tức.
 - **Đổi tùy chỉnh siêu gọn**: Chỉ cần nhập MK cũ & MK mới (app tự điền cả ô *Nhập lại mật khẩu mới* trên web), có nút tạo MK ngẫu nhiên & copy MK mới.
@@ -38,6 +38,6 @@ App iOS gọn nhẹ giúp đổi mật khẩu nhanh tài khoản [haitactihon.co
    - **Mật khẩu hiện tại (MK cũ)**: mật khẩu đang dùng hiện tại
    - **Mật khẩu Chơi**: mật khẩu dùng khi bạn tự vào chơi
    - **Mật khẩu Treo**: mật khẩu dùng khi giao cho người treo thuê
-2. Quay lại màn hình chính → bấm **MK Chơi** hoặc **MK Treo** để đổi qua lại chỉ với 1 chạm (app sẽ tự động đăng nhập ngầm bằng TK & MK cũ nếu chưa có phiên, rồi đổi MK ngay lập tức). Khi đổi xong, bấm **Copy MK mới** để dán thẳng vào game.
+2. Quay lại màn hình chính → bấm **MK Chơi** hoặc **MK Treo** để đổi qua lại chỉ với 1 chạm (app gọi thẳng HTTP API phía dưới nền, tự dự phòng `WKWebView` nếu Cloudflare kiểm tra). Khi đổi xong, bấm **Copy MK mới** để dán thẳng vào game.
 
-> **Lưu ý**: Nếu muốn kiểm tra trực tiếp trên web, bạn có thể bấm biểu tượng quả cầu 🌐 góc trên trái. Nếu sau này web đổi mật khẩu từ bên ngoài (không qua app), bạn chỉ cần cập nhật lại ô **Mật khẩu cũ**.
+> **Lưu ý**: Nếu sau này web đổi mật khẩu từ bên ngoài (không qua app), bạn chỉ cần cập nhật lại ô **Mật khẩu cũ**. Trình duyệt phụ trợ chỉ tự bật lên nếu máy chủ bất ngờ yêu cầu xác nhận bảo mật (CAPTCHA).
