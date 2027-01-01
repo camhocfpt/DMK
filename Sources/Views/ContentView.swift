@@ -29,7 +29,9 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 16) {
-                    sessionStatusCard
+                    if service.isBusy {
+                        busyStatusBanner
+                    }
                     if !accountStore.accounts.isEmpty {
                         quickSwitchSection
                     } else {
@@ -45,6 +47,15 @@ struct ContentView: View {
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Đổi MK Nhanh")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        loginSheetURL = service.isLoggedIn ? ChangePasswordService.changePasswordURL : ChangePasswordService.loginURL
+                        showingLoginSheet = true
+                    } label: {
+                        Image(systemName: "globe")
+                    }
+                    .disabled(service.isBusy)
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showingAccountList = true
@@ -77,60 +88,26 @@ struct ContentView: View {
             .onChange(of: accountStore.selectedAccountId) { _ in
                 syncFieldsFromSelectedAccount()
             }
-            .task {
-                _ = await service.checkSession()
-            }
         }
         .navigationViewStyle(.stack)
     }
 
-    // MARK: - Session Card
+    // MARK: - Busy Status Banner
 
-    private var sessionStatusCard: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(service.isLoggedIn ? Color.green : Color.orange)
-                .frame(width: 12, height: 12)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(service.isLoggedIn ? "Đã đăng nhập Web" : "Chưa đăng nhập Web")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                Text(service.statusText)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .lineLimit(2)
-            }
-
+    private var busyStatusBanner: some View {
+        HStack(spacing: 10) {
+            ProgressView()
+                .progressViewStyle(CircularProgressViewStyle(tint: .accentColor))
+            Text(service.statusText)
+                .font(.subheadline)
+                .fontWeight(.medium)
+                .foregroundColor(.primary)
             Spacer()
-
-            Button {
-                Task {
-                    _ = await service.checkSession()
-                }
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .font(.body)
-            }
-            .disabled(service.isBusy)
-
-            Button {
-                loginSheetURL = service.isLoggedIn ? ChangePasswordService.changePasswordURL : ChangePasswordService.loginURL
-                showingLoginSheet = true
-            } label: {
-                Text(service.isLoggedIn ? "Mở Web" : "Đăng nhập")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(service.isLoggedIn ? Color.green.opacity(0.15) : Color.orange)
-                    .foregroundColor(service.isLoggedIn ? .green : .white)
-                    .cornerRadius(8)
-            }
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
         .background(Color(.secondarySystemGroupedBackground))
-        .cornerRadius(14)
+        .cornerRadius(12)
     }
 
     // MARK: - Quick Switch Section
@@ -469,6 +446,12 @@ struct ContentView: View {
             showError("Vui lòng nhập mật khẩu mới.")
             return
         }
+        guard oldPass != newPass else {
+            showError("Mật khẩu mới đang trùng với mật khẩu hiện tại.")
+            return
+        }
+
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 
         feedbackMessage = nil
         copiedToast = false
@@ -496,7 +479,7 @@ struct ContentView: View {
             showError(msg)
 
         case .sessionExpired:
-            showError("Phiên đăng nhập web đã hết hạn. Vui lòng đăng nhập lại.")
+            showError("Trang web yêu cầu xác nhận bảo mật. Vui lòng hoàn tất trên trình duyệt.")
             loginSheetURL = ChangePasswordService.loginURL
             showingLoginSheet = true
         }
